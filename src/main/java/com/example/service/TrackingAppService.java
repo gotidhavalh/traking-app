@@ -18,7 +18,10 @@ public class TrackingAppService {
                                                                String customerId,
                                                                String customerName,
                                                                String customerSlug) {
-        String trackingNumber = trackingNumberGenerator.buildTrackingNumber(originCountryId, destinationCountryId,customerId, customerSlug);
+        String safeCustomerId = customerId == null ? "" : customerId;
+        String safeCustomerSlug = customerSlug == null ? "" : customerSlug;
+        // Treat customer identifiers as opaque inputs; do not resolve a User entity here.
+        String trackingNumber = trackingNumberGenerator.buildTrackingNumber(originCountryId, destinationCountryId, safeCustomerId, safeCustomerSlug);
         String currentTrackingTime = trackingNumberGenerator.getCurrentRfc3339Timestamp();
 
         return TrackingNumberResponseDto.builder().tracking_number(trackingNumber).created_at(currentTrackingTime).build();
