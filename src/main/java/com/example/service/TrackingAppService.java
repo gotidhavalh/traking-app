@@ -18,7 +18,11 @@ public class TrackingAppService {
                                                                String customerId,
                                                                String customerName,
                                                                String customerSlug) {
-        String trackingNumber = trackingNumberGenerator.buildTrackingNumber(originCountryId, destinationCountryId,customerId, customerSlug);
+        // Treat customer fields as plain request data; never resolve them against persistence here.
+        String safeCustomerId = customerId == null ? "" : customerId;
+        String safeCustomerSlug = customerSlug == null ? "" : customerSlug;
+
+        String trackingNumber = trackingNumberGenerator.buildTrackingNumber(originCountryId, destinationCountryId, safeCustomerId, safeCustomerSlug);
         String currentTrackingTime = trackingNumberGenerator.getCurrentRfc3339Timestamp();
 
         return TrackingNumberResponseDto.builder().tracking_number(trackingNumber).created_at(currentTrackingTime).build();
